@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f18">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>键 · 无机分子结构图谱</title>
+<style>
+html.theme-switching *{transition:none !important}
+
+:root{
+  --paper:#faf9f5; --paper2:#f3f2ec; --white:#ffffff;
+  --ink:#1c1d1f; --ink2:#4a4f57; --ink3:#8a8e95;
+  --rule:#e4e1d8; --rule2:#d5d1c6;
+  --track:#e9e6dd; --faint:#a9aaa6; --card-active:#f6f5f0;
+  --accent:#266e84;
+  --green:#2f7d5a; --red:#a5413f;
+  --sigma:#266e84; --pi:#965f2d;
+}
+html[data-theme="dark"]{
+  --paper:#15181d; --paper2:#0e1014; --white:#1b1f25;
+  --ink:#e8e5dd; --ink2:#a9a69e; --ink3:#71767d;
+  --rule:#262b32; --rule2:#343a43;
+  --track:#2a3038; --faint:#6f747a; --card-active:#20242b;
+  --accent:#6fb3cc;
+  --green:#5fbb92; --red:#e07b78;
+  --sigma:#6fb3cc; --pi:#d39a63;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background-color:var(--paper2);
+  color:var(--ink);
+  font-family:"Helvetica Neue","Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  transition:background-color .25s,color .25s;
+}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.hidden{display:none !important}
+.app{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;background-color:var(--paper);border-left:1px solid var(--rule);border-right:1px solid var(--rule);transition:background-color .25s,border-color .25s}
+
+/* 顶栏 */
+header{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:9px;
+  padding:13px 16px 11px;background-color:var(--paper);border-bottom:1px solid var(--rule);
+  transition:background-color .25s,border-color .25s;
+}
+header .brand{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+header .brand b{font-size:19px;letter-spacing:.02em;font-weight:600;font-family:"Songti SC","Noto Serif SC",Georgia,serif}
+header .brand i{font-size:10px;color:var(--ink3);letter-spacing:.16em;font-style:normal}
+.pill{
+  border:1px solid var(--ink);background:transparent;color:var(--ink);
+  padding:6px 13px;border-radius:2px;font-size:12px;letter-spacing:.1em;
+  transition:background .15s,color .15s;
+}
+.pill.on{background:var(--ink);color:var(--paper)}
+.ic{width:32px;height:32px;border-radius:2px;border:1px solid var(--rule2);background:transparent;color:var(--ink2);font-size:15px;display:grid;place-items:center;transition:background .15s,border-color .15s,color .15s}
+.ic:active{background:var(--card-active)}
+
+.view{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+#view-home{padding:14px 16px 40px}
+#view-detail{padding:0 0 30px;display:flex;flex-direction:column}
+
+/* 搜索 */
+.search input{
+  width:100%;padding:11px 12px;border-radius:2px;border:1px solid var(--rule2);
+  background-color:var(--white);color:var(--ink);font-size:14px;outline:none;
+  font-family:inherit;transition:border-color .18s,background-color .25s;
+}
+.search input::placeholder{color:var(--faint)}
+.search input:focus{border-color:var(--accent)}
+
+/* 分类 */
+.chips{display:flex;gap:18px;overflow-x:auto;padding:14px 0 0;border-bottom:1px solid var(--rule);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;padding:0 0 9px;border:none;border-bottom:2px solid transparent;
+  background:transparent;color:var(--ink3);font-size:12.5px;white-space:nowrap;letter-spacing:.02em;
+  transition:color .15s,border-color .15s;
+}
+.chip b{font-weight:400;color:var(--faint);margin-left:3px;font-size:10px}
+.chip.on{color:var(--ink);border-bottom-color:var(--ink)}
+.chip.on b{color:var(--ink3)}
+
+.meta{display:flex;justify-content:space-between;align-items:center;padding:14px 0 10px;font-size:11px;color:var(--ink3);letter-spacing:.08em}
+
+/* 网格卡片 */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.card{
+  position:relative;text-align:left;padding:12px 12px 10px;border:none;
+  border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  background-color:var(--white);color:var(--ink);display:flex;flex-direction:column;gap:5px;min-height:96px;
+  transition:background-color .15s;
+}
+.card:active{background:var(--card-active)}
+.card .f{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:400;letter-spacing:.01em;line-height:1.12;font-family:"Songti SC","Noto Serif SC",Georgia,serif}
+.card .f .pol{margin-left:auto;font-family:inherit;font-size:9px;letter-spacing:.04em;padding:1px 4px;border-radius:2px;font-style:normal;flex:0 0 auto}
+.card .n{font-size:11px;color:var(--ink3);line-height:1.3}
+.card .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto;font-size:10px;color:var(--ink3);letter-spacing:.02em}
+.card .b{position:relative}
+.card .b+.b:before{content:"";position:absolute;left:-5px;top:2px;bottom:2px;width:1px;background:var(--rule2)}
+.card .b.acc{color:var(--ink2)}
+.card .b.np{color:var(--ink3)}
+.card .dots{display:inline-flex;align-items:center;gap:3px}
+.card .dots i{width:7px;height:7px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px rgba(140,140,140,.40)}
+.card .dots em{font-style:normal;font-size:9px;color:var(--ink3)}
+.empty{text-align:center;color:var(--ink3);font-size:13px;padding:44px 0}
+
+/* 极性徽章 */
+.pol{font-style:normal;font-size:9.5px;letter-spacing:.04em;padding:1.5px 5px;border-radius:2px;border:1px solid transparent;white-space:nowrap}
+.pol.p{color:var(--red);background:rgba(165,65,63,.08);border-color:rgba(165,65,63,.22)}
+.pol.n{color:var(--accent);background:rgba(38,110,132,.07);border-color:rgba(38,110,132,.20)}
+
+/* 详情 */
+.dhead{padding:16px 16px 13px;border-bottom:1px solid var(--rule)}
+.dtitle{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dtitle h2{font-size:28px;font-weight:400;letter-spacing:.01em;font-family:"Songti SC","Noto Serif SC",Georgia,serif;line-height:1.1}
+.dtitle .dform{font-size:12px;color:var(--ink3);letter-spacing:.08em}
+.dmeta{display:flex;align-items:center;gap:10px;margin-top:7px;font-size:10.5px;color:var(--ink3);letter-spacing:.08em}
+.dmeta .tag{padding-left:9px;border-left:1px solid var(--rule2);color:var(--ink2);font-size:10.5px}
+.dmeta .pol{margin-left:auto}
+.canvas-wrap{position:relative;height:43vh;min-height:250px;background:#fff;border-bottom:1px solid var(--rule)}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+.hint{position:absolute;left:0;right:0;bottom:9px;text-align:center;font-size:10px;color:var(--faint);letter-spacing:.12em;pointer-events:none}
+.legend{position:absolute;top:12px;left:14px;display:flex;flex-direction:column;gap:6px;font-size:10px;color:var(--ink3);pointer-events:none}
+.legend i{display:inline-block;width:14px;height:7px;border-radius:1px;margin-right:6px;vertical-align:middle;border:1px solid}
+
+/* 选项卡 */
+.tabs{display:flex;gap:0;padding:0 16px;border-bottom:1px solid var(--rule)}
+.tabs button{
+  flex:1;padding:12px 0;border:none;border-bottom:2px solid transparent;
+  background:transparent;color:var(--ink3);font-size:12.5px;letter-spacing:.04em;
+  transition:color .15s,border-color .15s;
+}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+
+.panel{padding:16px 16px 0}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.kv div{padding:10px 12px;display:flex;flex-direction:column;gap:3px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.kv span{font-size:10px;color:var(--ink3);letter-spacing:.06em}
+.kv b{font-size:14.5px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.kv b em{font-size:10px;color:var(--ink3);font-style:normal;margin-left:3px;font-weight:400}
+.sec{margin-top:18px}
+.sec h3{font-size:10.5px;color:var(--ink3);letter-spacing:.16em;margin-bottom:8px;font-weight:400}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:12.5px;border-bottom:1px dotted var(--rule2)}
+.bar .lab{width:60px;color:var(--ink2);flex:0 0 auto}
+.bar .track{flex:1;height:2px;background:var(--track);overflow:hidden}
+.bar .fill{display:block;height:100%;background:var(--ink2)}
+.bar .val{width:28px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;font-size:12px}
+.note{margin-top:16px;padding:0 0 0 12px;border-left:2px solid var(--rule2);font-size:12.5px;line-height:1.75;color:var(--ink2)}
+.note b{color:var(--ink);font-weight:600}
+.steps{margin-top:4px;display:flex;flex-direction:column;gap:11px}
+.step{display:flex;gap:11px;font-size:12.5px;line-height:1.7;color:var(--ink2)}
+.step i{flex:0 0 16px;height:16px;color:var(--ink3);font-size:10px;font-style:normal;border:1px solid var(--rule2);border-radius:50%;display:grid;place-items:center;margin-top:2px}
+.step b{color:var(--ink)}
+
+/* 小测 */
+#view-quiz{padding:0}
+.qbar{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.qbar .idx{font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.qbar .progress{flex:1;height:2px;background:var(--track);overflow:hidden}
+.qbar .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.qbar .sc{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.qbody{padding:20px 16px 40px}
+.qtype{font-size:10px;letter-spacing:.18em;color:var(--ink3);margin-bottom:12px}
+.qtext{font-size:16px;line-height:1.65;font-weight:400}
+.qtext b{font-weight:600;font-family:"Songti SC","Noto Serif SC",Georgia,serif;font-size:17px}
+.opts{margin-top:18px;display:flex;flex-direction:column;gap:0;border-top:1px solid var(--rule)}
+.opt{
+  text-align:left;padding:14px 12px;border:none;border-bottom:1px solid var(--rule);
+  background:transparent;color:var(--ink);font-size:14px;display:flex;align-items:center;gap:12px;
+  transition:background .15s;
+}
+.opt .k{width:18px;color:var(--ink3);font-size:11px;flex:0 0 auto;letter-spacing:.04em}
+.opt.ok{background:rgba(47,125,90,.09)}
+.opt.ok .k{color:var(--green)}
+.opt.no{background:rgba(165,65,63,.08)}
+.opt.no .k{color:var(--red)}
+.fb{margin-top:18px;padding:0 0 0 12px;border-left:2px solid var(--rule2);font-size:12.5px;line-height:1.75;color:var(--ink2)}
+.fb .hd{font-weight:600;margin-bottom:4px;color:var(--ink);font-size:12px;letter-spacing:.04em}
+.fb .hd.g{color:var(--green)}
+.fb .hd.r{color:var(--red)}
+.next{margin-top:18px;width:100%;padding:13px;border:none;border-radius:2px;background:var(--ink);color:var(--paper);font-weight:500;font-size:13.5px;letter-spacing:.08em}
+.end{padding:34px 16px;text-align:center}
+.end .big{font-size:46px;font-weight:300;letter-spacing:-.02em;font-family:"Songti SC","Noto Serif SC",Georgia,serif}
+.end .big span{font-size:16px;color:var(--ink3)}
+.end .sub{font-size:11px;color:var(--ink3);margin-top:8px;letter-spacing:.1em}
+.end .list{margin-top:24px;text-align:left;display:flex;flex-direction:column;gap:0;border-top:1px solid var(--rule)}
+.end .miss{padding:12px 2px;border-bottom:1px solid var(--rule);font-size:12px;line-height:1.65;color:var(--ink2)}
+.end .miss b{color:var(--ink)}
+.mini{width:100%;height:86px;display:block;background:#fff;border:1px solid var(--rule);border-radius:1px}
+.qfig{margin-top:14px;height:180px;background:#fff;border:1px solid var(--rule);border-radius:1px}
+.qfig canvas{width:100%;height:100%;display:block}
+.opt.withfig{flex-direction:column;align-items:stretch;gap:9px;padding:11px}
+.opt.withfig span{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink3);letter-spacing:.06em}
+</style>
+<script>try{if(localStorage.getItem('ba-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="ic hidden" id="back">←</button>
+    <div class="brand"><b>键</b><i>BOND ATLAS · 无机分子结构图谱</i></div>
+    <button class="ic" id="theme" aria-label="切换主题">☾</button>
+    <button class="pill" id="quizOpen">小测</button>
+  </header>
+
+  <!-- 列表 -->
+  <main class="view" id="view-home">
+    <div class="search"><input id="q" placeholder="搜索：H2O、硫酸根、sp³、直线形" autocomplete="off"></div>
+    <div class="chips" id="chips"></div>
+    <div class="meta"><span id="count">—</span><span>点卡片看模型</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty hidden" id="empty">没有匹配的物种</div>
+  </main>
+
+  <!-- 详情 -->
+  <section class="view hidden" id="view-detail">
+    <div class="dhead">
+      <div class="dtitle"><h2 id="dname">—</h2><span class="dform" id="dform"></span></div>
+      <div class="dmeta"><span class="tag" id="dcat">—</span><span id="dgeo"></span><span class="pol" id="dpol"></span></div>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="cv"></canvas>
+      <div class="legend" id="legend"></div>
+      <div class="hint">单指拖动旋转 · 双指缩放</div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button data-t="struct" class="on">结构</button>
+      <button data-t="bond">共价键</button>
+      <button data-t="derive">推导</button>
+    </div>
+    <div class="panel" id="panel"></div>
+  </section>
+
+  <!-- 小测 -->
+  <section class="view hidden" id="view-quiz">
+    <div class="qbar">
+      <span class="idx" id="qidx">1/10</span>
+      <div class="progress"><i id="qprog"></i></div>
+      <span class="sc" id="qscore">0</span>
+      <button class="ic" id="qclose">×</button>
+    </div>
+    <div id="qbody"></div>
+  </section>
+</div>
+
+<script>
+/* ============ 元素 ============ */
+var EL = {
+  H :{r:.30,c:'#e9eef6',chi:2.20,name:'氢'},
+  He:{r:.32,c:'#f3e7b4',chi:0,   name:'氦'},
+  Ne:{r:.32,c:'#f3e7b4',chi:0,   name:'氖'},
+  Li:{r:1.10,c:'#c96a6a',chi:0.98,name:'锂'},
+  Be:{r:.75,c:'#7fc08a',chi:1.57,name:'铍'},
+  B :{r:.70,c:'#e0a45c',chi:2.04,name:'硼'},
+  C :{r:.68,c:'#68707d',chi:2.55,name:'碳'},
+  N :{r:.65,c:'#4a6cf0',chi:3.04,name:'氮'},
+  O :{r:.62,c:'#ef4d4d',chi:3.44,name:'氧'},
+  F :{r:.60,c:'#7fd36b',chi:3.98,name:'氟'},
+  Si:{r:.95,c:'#c9a06a',chi:1.90,name:'硅'},
+  P :{r:.92,c:'#f08a3c',chi:2.19,name:'磷'},
+  S :{r:.88,c:'#e8d24a',chi:2.58,name:'硫'},
+  Cl:{r:.85,c:'#4fd06a',chi:3.16,name:'氯'},
+  As:{r:.95,c:'#a878c0',chi:2.18,name:'砷'},
+  Se:{r:.92,c:'#d9a03c',chi:2.55,name:'硒'},
+  Br:{r:.92,c:'#b05a4a',chi:2.96,name:'溴'},
+  Te:{r:1.00,c:'#9a86c8',chi:2.10,name:'碲'},
+  I :{r:1.05,c:'#8a4fb0',chi:2.66,name:'碘'},
+  Xe:{r:1.02,c:'#4fb8d6',chi:2.60,name:'氙'},
+  Sn:{r:1.00,c:'#8ea0aa',chi:1.96,name:'锡'},
+  Hg:{r:1.05,c:'#b8b8c8',chi:2.00,name:'汞'},
+  Al:{r:.95,c:'#9aa7b8',chi:1.61,name:'铝'},
+  Sb:{r:.95,c:'#a878c0',chi:2.05,name:'锑'},
+  Kr:{r:1.00,c:'#4fb8d6',chi:3.00,name:'氪'}
+};
+
+/* ============ 构型名称 ============ */
+var GEONAME = {
+  diatom:'直线形', lin3:'直线形', bent2:'V 形', tri3:'平面三角形',
+  pyr3:'三角锥形', tet4:'四面体形', see4:'跷跷板形', tsh:'T 形',
+  tbp5:'三角双锥形', sqp5:'四方锥形', oct6:'八面体形', sq4:'平面正方形',
+  pbp7:'五角双锥形', explicit:'多面体'
+};
+
+/* 电子对构型（由价层电子对数决定） */
+var PAIRGEO = {1:'直线形',2:'直线形',3:'平面三角形',4:'四面体形',5:'三角双锥形',6:'八面体形',7:'五角双锥形'};
+
+/* ============ 物种库 ============
+   [id, 化学式, 中文名, 分类, 构型, 中心原子, 配体, 键长pm, 键角°, 键能kJ/mol, 键级, 杂化, 孤对数, 说明]
+   配体写法：元素符号 / 'O=' 双键 / 'N#' 三键 / 'OH' 羟基
+*/
+var RAW = [
+/* —— 单质 —— */
+['h2','H₂','氢气','单质','diatom',null,['H','H'],74,null,436,1,'—',0,'最简单的共价键：1 个 σ 键，键能 436 kJ/mol。'],
+['n2','N₂','氮气','单质','diatom',null,['N','N'],110,null,946,3,'—',2,'1 个 σ + 2 个 π，键能高达 946 kJ/mol，所以 N₂ 很稳定。'],
+['o2','O₂','氧气','单质','diatom',null,['O','O'],121,null,498,2,'—',4,'分子轨道理论：1σ + 2 个三电子 π 键，键级 2，有两个单电子。'],
+['o3','O₃','臭氧','单质','bent2','O',['O','O='],128,116.8,200,1.5,'sp²',1,'中心 O 上 1 对孤对，π₃⁴ 离域，键级 1.5。'],
+['f2','F₂','氟气','单质','diatom',null,['F','F'],142,null,159,1,'—',6,'σ 单键；孤对之间排斥使键能反而比 Cl₂ 小。'],
+['cl2','Cl₂','氯气','单质','diatom',null,['Cl','Cl'],199,null,243,1,'—',6,'σ 单键。'],
+['br2','Br₂','溴','单质','diatom',null,['Br','Br'],228,null,193,1,'—',6,'σ 单键，键能随原子半径增大而下降。'],
+['i2','I₂','碘','单质','diatom',null,['I','I'],267,null,151,1,'—',6,'σ 单键，易升华。'],
+['b2','B₂','二硼','单质','diatom',null,['B','B'],159,null,289,1,'—',2,'顺磁性：1σ + 2 个单电子 π，键级 1。'],
+['c2','C₂','二碳','单质','diatom',null,['C','C'],124,null,599,2,'—',2,'1σ + 2π，键级 2，但 π 键由两个单电子构成。'],
+['li2','Li₂','二锂','单质','diatom',null,['Li','Li'],267,null,110,1,'—',2,'气相中存在，2s–2s 重叠形成 σ 键，键级 1；Li₂⁺ 的键级为 0.5。'],
+['be2','Be₂','二铍','单质','diatom',null,['Be','Be'],245,null,59,0,'—',2,'分子轨道：σ2s 与 σ*2s 各填 2 个电子，键级 = 0，因此 Be₂ 不能稳定存在（气态仅瞬时存在）。'],
+['ne2','Ne₂','二氖','单质','diatom',null,['Ne','Ne'],310,null,null,0,'—',0,'σ2p 与 σ*2p 全部填满，键级 = 0，Ne₂ 分子不存在，这是分子轨道理论解释稀有气体单原子的依据。'],
+['p4','P₄','白磷','单质','explicit',null,null,null,60,201,1,'sp³',0,'四个 P 位于四面体顶点，每个 P 连 3 个 P，键角 60°（张力大）。',
+  {atoms:[['P',1,1,1],['P',1,-1,-1],['P',-1,1,-1],['P',-1,-1,1]],bonds:[[0,1,1],[0,2,1],[0,3,1],[1,2,1],[1,3,1],[2,3,1]],scale:.78}],
+['s8','S₈','斜方硫','单质','explicit',null,null,null,105,266,1,'sp³',0,'皇冠形八元环，S–S–S 键角 105°。',
+  {atoms:[['S',2.0,0,.75],['S',1.45,1.45,-.55],['S',0,2.0,.75],['S',-1.45,1.45,-.55],['S',-2.0,0,.75],['S',-1.45,-1.45,-.55],['S',0,-2.0,.75],['S',1.45,-1.45,-.55]],
+   bonds:[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,1],[7,0,1]],scale:1}],
+
+/* —— 氢化物 —— */
+['hf','HF','氟化氢','氢化物','diatom',null,['H','F'],92,null,565,1,'—',3,'强极性 σ 键，Δχ 1.78；气态以氢键缔合。'],
+['hcl','HCl','氯化氢','氢化物','diatom',null,['H','Cl'],127,null,431,1,'—',3,'极性共价键，溶于水完全电离。'],
+['hbr','HBr','溴化氢','氢化物','diatom',null,['H','Br'],141,null,366,1,'—',3,'键能随卤素半径增大而减小。'],
+['hi','HI','碘化氢','氢化物','diatom',null,['H','I'],161,null,299,1,'—',3,'HX 中键能最小、酸性最强。'],
+['h2o','H₂O','水','氢化物','bent2','O',['H','H'],96,104.5,463,1,'sp³',2,'4 个电子对：2 成键 + 2 孤对，V 形，键角被压缩到 104.5°。'],
+['h2s','H₂S','硫化氢','氢化物','bent2','S',['H','H'],134,92,339,1,'sp³',2,'键角仅 92°，接近纯 p 轨道成键，杂化程度低。'],
+['nh3','NH₃','氨','氢化物','pyr3','N',['H','H','H'],101,107,391,1,'sp³',1,'4 个电子对：3 成键 + 1 孤对，三角锥形。'],
+['ph3','PH₃','膦','氢化物','pyr3','P',['H','H','H'],142,93.6,322,1,'sp³',1,'键角 93.6°，几乎用纯 p 轨道成键。'],
+['ash3','AsH₃','砷化氢','氢化物','pyr3','As',['H','H','H'],152,91.8,247,1,'sp³',1,'键角进一步减小，杂化更接近纯 p。'],
+['sih4','SiH₄','甲硅烷','氢化物','tet4','Si',['H','H','H','H'],148,109.5,323,1,'sp³',0,'正四面体，4 个等价 σ 键。'],
+['hcn','HCN','氢氰酸','氢化物','lin3','C',['H','N#'],109,180,null,3,'sp',1,'H–C≡N：2 个 σ + 2 个 π，直线形。'],
+['h2o2','H₂O₂','过氧化氢','氢化物','explicit',null,null,148,111,146,1,'sp³',4,'非平面书页形，二面角约 111°。',
+  {atoms:[['O',-.74,0,0],['O',.74,0,0],['H',-1.42,.62,.30],['H',1.42,-.62,.30]],bonds:[[0,1,1],[0,2,1],[1,3,1]],scale:1,polar:true}],
+['n2h4','N₂H₄','联氨','氢化物','explicit',null,null,145,95,160,1,'sp³',2,'两个 N 各带 1 对孤对，偏转构象（二面角约 95°）。',
+  {atoms:[['N',-.72,0,0],['N',.72,0,0],['H',-1.10,.62,.50],['H',-1.10,-.42,-.62],['H',1.10,-.62,.50],['H',1.10,.42,-.62]],bonds:[[0,1,1],[0,2,1],[0,3,1],[1,4,1],[1,5,1]],scale:1,polar:true}],
+['ch4','CH₄','甲烷','氢化物','tet4','C',['H','H','H','H'],109,109.5,414,1,'sp³',0,'正四面体，4 个完全等价的 C–H σ 键，sp³ 杂化的标准例子，键角 109.5°。'],
+['h2se','H₂Se','硒化氢','氢化物','bent2','Se',['H','H'],146,91,276,1,'sp³',2,'与 H₂S 同族，键角 91°，杂化程度低，接近用纯 p 轨道成键。'],
+['h2te','H₂Te','碲化氢','氢化物','bent2','Te',['H','H'],169,90,238,1,'sp³',2,'第ⅥA 族氢化物中键角最小（90°），几乎为纯 p 轨道成键，热稳定性最差。'],
+['b2h6','B₂H₆','乙硼烷','氢化物','explicit',null,null,119,null,null,null,'sp³',0,'缺电子化合物的典型：2 个 B 各为 sp³，含 4 个端基 B–H 与 2 个三中心两电子 B–H–B 桥键。',
+  {atoms:[['B',-.62,0,0],['B',.62,0,0],['H',0,.80,.22],['H',0,-.80,-.22],['H',-1.45,.55,.55],['H',-1.45,-.55,-.55],['H',1.45,.55,-.55],['H',1.45,-.55,.55]],bonds:[[0,2,1],[1,2,1],[0,3,1],[1,3,1],[0,4,1],[0,5,1],[1,6,1],[1,7,1]],scale:1}],
+['snh4','SnH₄','锡烷','氢化物','tet4','Sn',['H','H','H','H'],171,109.5,255,1,'sp³',0,'正四面体，Sn 为 sp³ 杂化；第ⅣA 族氢化物稳定性自上而下迅速下降。'],
+
+/* —— 氧化物 —— */
+['co','CO','一氧化碳','氧化物','diatom',null,['C','O'],113,null,1072,3,'—',2,'1σ + 2π（其中一个是配位 π），键级 3，与 N₂ 等电子。'],
+['co2','CO₂','二氧化碳','氧化物','lin3','C',['O=','O='],116,180,799,2,'sp',0,'两个 σ + 两个 π，直线形，非极性。'],
+['no','NO','一氧化氮','氧化物','diatom',null,['N','O'],115,null,631,2.5,'—',3,'奇电子分子，1σ + 1.5π，键级 2.5，顺磁性。'],
+['n2o','N₂O','一氧化二氮','氧化物','lin3','N',['N#','O='],113,180,607,2.5,'sp',1,'N≡N–O 直线形，与 CO₂ 等电子。'],
+['no2','NO₂','二氧化氮','氧化物','bent2','N',['O=','O='],134,134,466,1.5,'sp²',1,'奇电子分子，V 形，易二聚为 N₂O₄。'],
+['so2','SO₂','二氧化硫','氧化物','bent2','S',['O=','O='],143,119,524,1.5,'sp²',1,'V 形，π₃⁴ 离域，极性分子。'],
+['so3','SO₃','三氧化硫','氧化物','tri3','S',['O=','O=','O='],142,120,530,1.33,'sp²',0,'平面三角形，π₄⁶ 离域，键级约 1.33。'],
+['cl2o','Cl₂O','一氧化二氯','氧化物','bent2','O',['Cl','Cl'],170,110.9,205,1,'sp³',2,'O 为 sp³，2 成键 + 2 孤对。'],
+['clo2','ClO₂','二氧化氯','氧化物','bent2','Cl',['O=','O='],149,117.6,247,1.5,'sp²',1,'奇电子分子，V 形，有顺磁性。'],
+['n2o4','N₂O₄','四氧化二氮','氧化物','explicit',null,null,145,null,null,null,'sp²',0,'NO₂ 的二聚体：平面结构，中间一根 N–N 单键，每个 N 为 sp²，含离域 π₃⁴ 键。',
+  {atoms:[['N',-.72,0,0],['N',.72,0,0],['O',-1.45,.62,0],['O',-1.45,-.62,0],['O',1.45,.62,0],['O',1.45,-.62,0]],bonds:[[0,1,1],[0,2,2],[0,3,2],[1,4,2],[1,5,2]],scale:1}],
+['so2cl2','SO₂Cl₂','硫酰氯','氧化物','tet4','S',['O=','O=','Cl','Cl'],143,110,null,1.5,'sp³',0,'S 为 sp³，两个 S=O 与两个 S–Cl 构成四面体，遇水剧烈水解。'],
+
+/* —— 含氧酸 —— */
+['hclo','HClO','次氯酸','含氧酸','bent2','O',['H','Cl'],97,103,235,1,'sp³',2,'H–O–Cl，O 上 2 对孤对，弱酸。'],
+['hclo3','HClO₃','氯酸','含氧酸','pyr3','Cl',['O=','O=','OH'],181,106,244,1.5,'sp³',1,'Cl 为 sp³，3σ + 1 孤对，三角锥形。'],
+['hclo4','HClO₄','高氯酸','含氧酸','tet4','Cl',['O=','O=','O=','OH'],164,109.5,272,1.75,'sp³',0,'正四面体，Cl–O 键级约 1.75，最强无机酸之一。'],
+['hno3','HNO₃','硝酸','含氧酸','tri3','N',['O=','O=','OH'],121,120,201,1.33,'sp²',0,'平面三角形，π₄⁶ 离域，N 无孤对。'],
+['h2so4','H₂SO₄','硫酸','含氧酸','tet4','S',['O=','O=','OH','OH'],143,109.5,265,1.5,'sp³',0,'S 为 sp³，两个 S=O 与两个 S–OH，四面体。'],
+['h3po4','H₃PO₄','磷酸','含氧酸','tet4','P',['O=','OH','OH','OH'],153,109.5,335,1.25,'sp³',0,'P 为 sp³，1 个 P=O + 3 个 P–OH。'],
+['hclo2','HClO₂','亚氯酸','含氧酸','pyr3','Cl',['O=','O','OH'],164,110,245,1.5,'sp³',1,'H–O–Cl=O：Cl 为 sp³，3 个 σ 键 + 1 对孤对，三角锥形，中强酸。'],
+['h2co3','H₂CO₃','碳酸','含氧酸','tri3','C',['O=','OH','OH'],130,120,null,1.33,'sp²',0,'平面三角形，1 个 C=O 与 2 个 C–OH，π₄⁶ 离域使三个 C–O 键级均约 1.33。'],
+['h3po3','H₃PO₃','亚磷酸','含氧酸','tet4','P',['O=','OH','OH','H'],148,109.5,null,1.5,'sp³',0,'P 上直接连 1 个 H，另有 2 个 OH 与 1 个 P=O，四面体；因只有 2 个可电离 H，是二元酸。'],
+['h2so3','H₂SO₃','亚硫酸','含氧酸','pyr3','S',['O=','OH','OH'],145,106,null,1.5,'sp³',1,'S 为 sp³，3σ + 1 对孤对，三角锥形；只存在于水溶液中，不能分离出纯品。'],
+['hbro3','HBrO₃','溴酸','含氧酸','pyr3','Br',['O=','O=','OH'],165,106,244,1.5,'sp³',1,'Br 为 sp³，三角锥形；强酸且强氧化剂，只能存在于水溶液中。'],
+['hio3','HIO₃','碘酸','含氧酸','pyr3','I',['O=','O=','OH'],181,100,230,1.5,'sp³',1,'I 为 sp³，三角锥形；碘酸为白色固体，中强酸、有氧化性。'],
+['h2seo4','H₂SeO₄','硒酸','含氧酸','tet4','Se',['O=','O=','OH','OH'],161,109.5,255,1.5,'sp³',0,'Se 为 sp³，四面体；酸性接近硫酸，但氧化性比硫酸强得多。',{polar:true}],
+['h4sio4','H₄SiO₄','原硅酸','含氧酸','tet4','Si',['OH','OH','OH','OH'],161,109.5,null,1,'sp³',0,'Si 为 sp³，四个 –OH 呈四面体；很不稳定，易脱水缩合成硅酸凝胶。'],
+
+/* —— 含氧酸根 —— */
+['co3m','CO₃²⁻','碳酸根','含氧酸根','tri3','C',['O','O','O'],129,120,533,1.33,'sp²',0,'平面三角形，π₄⁶ 离域，三个 C–O 等价。'],
+['no3m','NO₃⁻','硝酸根','含氧酸根','tri3','N',['O=','O=','O='],124,120,230,1.33,'sp²',0,'与 CO₃²⁻ 等电子，平面三角形。'],
+['so4m','SO₄²⁻','硫酸根','含氧酸根','tet4','S',['O=','O=','O=','O='],149,109.5,300,1.5,'sp³',0,'正四面体，四个 S–O 完全等价。'],
+['so3m','SO₃²⁻','亚硫酸根','含氧酸根','pyr3','S',['O=','O=','O='],151,106,270,1.33,'sp³',1,'三角锥形，S 上 1 对孤对。'],
+['clom','ClO⁻','次氯酸根','含氧酸根','diatom',null,['Cl','O'],170,null,205,1,'—',3,'直线形双原子离子，O 上 3 对孤对。'],
+['clo3m','ClO₃⁻','氯酸根','含氧酸根','pyr3','Cl',['O=','O=','O='],150,106,244,1.33,'sp³',1,'三角锥形，与 SO₃²⁻ 等电子。'],
+['clo4m','ClO₄⁻','高氯酸根','含氧酸根','tet4','Cl',['O=','O=','O=','O='],144,109.5,272,1.75,'sp³',0,'正四面体，四个 Cl–O 等价。'],
+['po4m','PO₄³⁻','磷酸根','含氧酸根','tet4','P',['O=','O=','O=','O='],154,109.5,335,1.25,'sp³',0,'正四面体，与 SO₄²⁻ 等电子。'],
+['no2m','NO₂⁻','亚硝酸根','含氧酸根','bent2','N',['O=','O'],124,115,467,1.5,'sp²',1,'V 形，N 上 1 对孤对，π₃⁴ 离域，两条 N–O 键级均约 1.5。'],
+['clo2m','ClO₂⁻','亚氯酸根','含氧酸根','bent2','Cl',['O','O'],156,110,244,1.5,'sp³',2,'V 形，Cl 为 sp³，2 成键 + 2 对孤对，键角被压缩到 110°。'],
+['bro3m','BrO₃⁻','溴酸根','含氧酸根','pyr3','Br',['O=','O=','O='],165,106,244,1.33,'sp³',1,'三角锥形，Br 为 sp³，3σ + 1 对孤对，三个 Br–O 完全等价。'],
+['io3m','IO₃⁻','碘酸根','含氧酸根','pyr3','I',['O=','O=','O='],181,100,230,1.33,'sp³',1,'三角锥形，与 BrO₃⁻ 同构，中心原子半径更大，键角更小。'],
+['s2o3m','S₂O₃²⁻','硫代硫酸根','含氧酸根','tet4','S',['S','O=','O=','O='],147,109.5,300,1.5,'sp³',0,'中心 S 为 sp³，连 1 个 S 与 3 个 O，四面体；可看作 SO₄²⁻ 中一个 O 被 S 取代。',{polar:true}],
+['hco3m','HCO₃⁻','碳酸氢根','含氧酸根','tri3','C',['O=','OH','O'],130,120,533,1.33,'sp²',0,'平面三角形，π₄⁶ 离域，三个 C–O 键级均约 1.33，其中一个带负电荷。',{polar:true}],
+
+/* —— 卤化物 —— */
+['becl2','BeCl₂','氯化铍','卤化物','lin3','Be',['Cl','Cl'],175,180,376,1,'sp',0,'价层 2 对电子，直线形，非极性。'],
+['bcl3','BCl₃','三氯化硼','卤化物','tri3','B',['Cl','Cl','Cl'],175,120,427,1,'sp²',0,'平面三角形，B 缺电子，可接受孤对形成配位键。'],
+['bbr3','BBr₃','三溴化硼','卤化物','tri3','B',['Br','Br','Br'],189,120,377,1,'sp²',0,'平面三角形，与 BCl₃ 同构。'],
+['alcl3','AlCl₃','三氯化铝','卤化物','tri3','Al',['Cl','Cl','Cl'],206,120,494,1,'sp²',0,'气态为平面三角形，固态为层状（桥氯）。'],
+['sif4','SiF₄','四氟化硅','卤化物','tet4','Si',['F','F','F','F'],154,109.5,565,1,'sp³',0,'正四面体，4 个等价 σ 键。'],
+['sicl4','SiCl₄','四氯化硅','卤化物','tet4','Si',['Cl','Cl','Cl','Cl'],202,109.5,381,1,'sp³',0,'正四面体，易水解。'],
+['ccl4','CCl₄','四氯化碳','卤化物','tet4','C',['Cl','Cl','Cl','Cl'],177,109.5,327,1,'sp³',0,'正四面体，Δχ 仅 0.61，但键的极性相互抵消，分子非极性。'],
+['ncl3','NCl₃','三氯化氮','卤化物','pyr3','N',['Cl','Cl','Cl'],175,107,313,1,'sp³',1,'三角锥形，N 上 1 对孤对。'],
+['nf3','NF₃','三氟化氮','卤化物','pyr3','N',['F','F','F'],137,102,283,1,'sp³',1,'三角锥形，键角 102°，偶极与 NH₃ 反向。'],
+['pf3','PF₃','三氟化磷','卤化物','pyr3','P',['F','F','F'],157,97.8,490,1,'sp³',1,'三角锥形，键角接近 90°。'],
+['pbr3','PBr₃','三溴化磷','卤化物','pyr3','P',['Br','Br','Br'],220,100,264,1,'sp³',1,'三角锥形，键角随配体变大略增。'],
+['pi3','PI₃','三碘化磷','卤化物','pyr3','P',['I','I','I'],243,100,213,1,'sp³',1,'三角锥形，最不稳定的三卤化磷。'],
+['pcl3','PCl₃','三氯化磷','卤化物','pyr3','P',['Cl','Cl','Cl'],204,100,326,1,'sp³',1,'三角锥形，P 上 1 对孤对。'],
+['pcl5','PCl₅','五氯化磷','卤化物','tbp5','P',['Cl','Cl','Cl','Cl','Cl'],214,90,326,1,'sp³d',0,'三角双锥，轴向键比赤道键长。'],
+['sf4','SF₄','四氟化硫','卤化物','see4','S',['F','F','F','F'],156,101,327,1,'sp³d',1,'5 个电子对：4 成键 + 1 赤道孤对，跷跷板形。'],
+['sf6','SF₆','六氟化硫','卤化物','oct6','S',['F','F','F','F','F','F'],156,90,327,1,'sp³d²',0,'正八面体，S 无孤对，极稳定。'],
+['tecl4','TeCl₄','四氯化碲','卤化物','see4','Te',['Cl','Cl','Cl','Cl'],233,101,272,1,'sp³d',1,'跷跷板形，与 SF₄ 同构。'],
+['sncl2','SnCl₂','二氯化锡','卤化物','bent2','Sn',['Cl','Cl'],233,95,318,1,'sp²',1,'气态 V 形，Sn 上 1 对孤对。'],
+['hgcl2','HgCl₂','二氯化汞','卤化物','lin3','Hg',['Cl','Cl'],225,180,360,1,'sp',0,'直线形，共价性显著，非极性。'],
+['bf3','BF₃','三氟化硼','卤化物','tri3','B',['F','F','F'],130,120,646,1,'sp²',0,'平面三角形，B 只有 6 个价电子（缺电子），可接受孤对形成配位键，是典型的 Lewis 酸。'],
+['sbcl5','SbCl₅','五氯化锑','卤化物','tbp5','Sb',['Cl','Cl','Cl','Cl','Cl'],233,90,364,1,'sp³d',0,'三角双锥，Sb 为 sp³d 杂化，轴向键比赤道键略长。'],
+['sncl4','SnCl₄','四氯化锡','卤化物','tet4','Sn',['Cl','Cl','Cl','Cl'],233,109.5,318,1,'sp³',0,'正四面体，Sn 为 sp³ 杂化，分子高度对称、非极性。'],
+['al2cl6','Al₂Cl₆','六氯化二铝','卤化物','explicit',null,null,253,null,null,null,'sp³',0,'气态二聚体：两个 Al 各为四面体，通过两个三中心四电子 Al–Cl–Al 桥键连接，Al 仍满足八隅体。',
+  {atoms:[['Al',-1.10,0,0],['Al',1.10,0,0],['Cl',0,.95,.50],['Cl',0,-.95,-.50],['Cl',-2.05,.75,.45],['Cl',-2.05,-.75,-.45],['Cl',2.05,.75,-.45],['Cl',2.05,-.75,.45]],bonds:[[0,2,1],[1,2,1],[0,3,1],[1,3,1],[0,4,1],[0,5,1],[1,6,1],[1,7,1]],scale:1}],
+['asf5','AsF₅','五氟化砷','卤化物','tbp5','As',['F','F','F','F','F'],172,90,290,1,'sp³d',0,'三角双锥，As 为 sp³d 杂化，是强 Lewis 酸，可接受一个 F⁻ 成为 AsF₆⁻。'],
+['sbf5','SbF₅','五氟化锑','卤化物','tbp5','Sb',['F','F','F','F','F'],186,90,440,1,'sp³d',0,'三角双锥，Sb 为 sp³d；与 HF 组成超强酸体系（SbF₅–HF）。'],
+['sef4','SeF₄','四氟化硒','卤化物','see4','Se',['F','F','F','F'],168,101,285,1,'sp³d',1,'5 个电子对：4 成键 + 1 对赤道孤对，跷跷板形，与 SF₄ 同构。'],
+['sef6','SeF₆','六氟化硒','卤化物','oct6','Se',['F','F','F','F','F','F'],167,90,285,1,'sp³d²',0,'正八面体，Se 为 sp³d² 杂化，分子非极性。'],
+['tef6','TeF₆','六氟化碲','卤化物','oct6','Te',['F','F','F','F','F','F'],184,90,272,1,'sp³d²',0,'正八面体，与 SF₆、SeF₆ 同构；碲可形成六配位是其与硫的重要差异。'],
+
+/* —— 互卤化物 —— */
+['clf','ClF','一氟化氯','互卤化物','diatom',null,['Cl','F'],163,null,253,1,'—',3,'Δχ 0.82，极性共价键。'],
+['brcl','BrCl','一氯化溴','互卤化物','diatom',null,['Br','Cl'],214,null,219,1,'—',3,'Δχ 0.20，键极性很小。'],
+['icl','ICl','一氯化碘','互卤化物','diatom',null,['I','Cl'],232,null,208,1,'—',3,'Δχ 0.50，碘带正电性。'],
+['ibr','IBr','一溴化碘','互卤化物','diatom',null,['I','Br'],248,null,175,1,'—',3,'Δχ 0.30。'],
+['brf3','BrF₃','三氟化溴','互卤化物','tsh','Br',['F','F','F'],172,86,238,1,'sp³d',2,'5 个电子对：3 成键 + 2 赤道孤对，T 形。'],
+['if5','IF₅','五氟化碘','互卤化物','sqp5','I',['F','F','F','F','F'],187,82,272,1,'sp³d²',1,'6 个电子对：5 成键 + 1 孤对，四方锥形。'],
+['if7','IF₇','七氟化碘','互卤化物','pbp7','I',['F','F','F','F','F','F','F'],186,72,272,1,'sp³d³',0,'五角双锥形，7 个等价 σ 键。'],
+['clf3','ClF₃','三氟化氯','互卤化物','tsh','Cl',['F','F','F'],170,87.5,245,1,'sp³d',2,'5 个电子对：3 成键 + 2 对赤道孤对，T 形，是 VSEPR 区分轴向与赤道的经典例子。'],
+['brf5','BrF₅','五氟化溴','互卤化物','sqp5','Br',['F','F','F','F','F'],168,85,232,1,'sp³d²',1,'6 个电子对：5 成键 + 1 对孤对，四方锥形，孤对占轴向位置。'],
+['if3','IF₃','三氟化碘','互卤化物','tsh','I',['F','F','F'],190,87,null,1,'sp³d',2,'5 个电子对：3 成键 + 2 对赤道孤对，T 形；与 ClF₃、BrF₃ 同构。'],
+
+/* —— 稀有气体化合物 —— */
+['xef2','XeF₂','二氟化氙','稀有气体','lin3','Xe',['F','F'],200,180,133,1,'sp³d',3,'5 个电子对：2 成键 + 3 赤道孤对，直线形。'],
+['xef4','XeF₄','四氟化氙','稀有气体','sq4','Xe',['F','F','F','F'],195,90,130,1,'sp³d²',2,'6 个电子对：4 成键 + 2 轴向孤对，平面正方形。'],
+['xef6','XeF₆','六氟化氙','稀有气体','oct6','Xe',['F','F','F','F','F','F'],189,90,126,1,'sp³d³',1,'7 个电子对：6 成键 + 1 孤对，变形八面体。'],
+['xeo3','XeO₃','三氧化氙','稀有气体','pyr3','Xe',['O=','O=','O='],176,103,126,2,'sp³',1,'三角锥形，Xe 上 1 对孤对，易爆。'],
+['krf2','KrF₂','二氟化氪','稀有气体','lin3','Kr',['F','F'],189,180,50,1,'sp³d',3,'稀有气体化合物：Kr 为 sp³d 杂化，3 对赤道孤对，F–Kr–F 直线形，非极性。'],
+['xeo4','XeO₄','四氧化氙','稀有气体','tet4','Xe',['O=','O=','O=','O='],170,109.5,null,2,'sp³',0,'正四面体，Xe 为 sp³ 杂化，4 个 Xe=O 双键，极不稳定、易爆炸。'],
+
+/* —— 多原子离子 —— */
+['nh4p','NH₄⁺','铵根','多原子离子','tet4','N',['H','H','H','H'],103,109.5,391,1,'sp³',0,'正四面体，4 个 N–H 完全等价。'],
+['h3op','H₃O⁺','水合氢离子','多原子离子','pyr3','O',['H','H','H'],98,113,468,1,'sp³',1,'三角锥形，键角 113°。'],
+['i3m','I₃⁻','三碘离子','多原子离子','lin3','I',['I','I'],290,180,120,0.5,'sp³d',3,'直线形，3 对赤道孤对，键级 0.5（离域）。'],
+['icl4m','ICl₄⁻','四氯合碘(III)酸根','多原子离子','sq4','I',['Cl','Cl','Cl','Cl'],240,90,200,1,'sp³d²',2,'平面正方形，2 对轴向孤对。'],
+['ph4p','PH₄⁺','鏻根','多原子离子','tet4','P',['H','H','H','H'],142,109.5,327,1,'sp³',0,'正四面体，与 NH₄⁺ 等电子。'],
+['pcl6m','PCl₆⁻','六氯合磷酸根','多原子离子','oct6','P',['Cl','Cl','Cl','Cl','Cl','Cl'],204,90,null,1,'sp³d²',0,'正八面体，P 无孤对。'],
+['no2p','NO₂⁺','硝酰离子','多原子离子','lin3','N',['O=','O='],116,180,null,2,'sp',0,'直线形，与 CO₂ 等电子，2σ + 2π。'],
+['cnm','CN⁻','氰根','多原子离子','diatom',null,['C','N#'],115,null,null,3,'—',2,'与 N₂、CO 等电子，C≡N⁻ 三键、键级 3，是强场配体，与金属配位能力很强。'],
+['n3m','N₃⁻','叠氮根','多原子离子','lin3','N',['N','N'],116,180,null,2.33,'sp',0,'与 CO₂ 等电子，直线形；两个 N–N 键完全等价，键级约 2.33（三中心 π 键离域）。'],
+['if4m','IF₄⁻','四氟合碘(III)酸根','多原子离子','sq4','I',['F','F','F','F'],210,90,null,1,'sp³d²',2,'平面正方形，I 为 sp³d² 杂化，2 对孤对占轴向位置，四个 I–F 等价。'],
+['icl2m','ICl₂⁻','二氯合碘(I)酸根','多原子离子','lin3','I',['Cl','Cl'],255,180,null,0.5,'sp³d',3,'直线形，3 对赤道孤对；成键为三中心四电子键，键级 0.5，两个 I–Cl 等价。'],
+['scnm','SCN⁻','硫氰根','多原子离子','lin3','C',['S','N#'],158,180,null,2,'sp',0,'S–C≡N⁻，直线形，与 CO₂ 等电子；S 端与 N 端均可配位，是常见的两可配体。',{polar:true}],
+['ncom','NCO⁻','氰酸根','多原子离子','lin3','C',['N','O='],120,180,null,2,'sp',0,'N=C=O 直线形，与 CO₂ 等电子，C 为中心原子、键级约 2。',{polar:true}],
+
+/* —— 分子离子 —— */
+['h2p','H₂⁺','氢分子离子','分子离子','diatom',null,['H','H'],106,null,256,0.5,'—',0,'1 个电子占据成键 σ 轨道，键级 0.5，半条 σ 键。'],
+['he2p','He₂⁺','氦分子离子','分子离子','diatom',null,['He','He'],108,null,241,0.5,'—',2,'键级 0.5，是少数能存在的稀有气体分子离子。'],
+['li2p','Li₂⁺','锂分子离子','分子离子','diatom',null,['Li','Li'],267,null,110,0.5,'—',2,'键级 0.5。'],
+['be2p','Be₂⁺','铍分子离子','分子离子','diatom',null,['Be','Be'],245,null,90,0.5,'—',2,'键级 0.5，比中性 Be₂（键级 0）稳定。'],
+['o2p','O₂⁺','氧分子离子','分子离子','diatom',null,['O','O'],112,null,625,2.5,'—',3,'比 O₂ 少一个反键电子，键级升到 2.5。'],
+['o2m','O₂⁻','超氧根','分子离子','diatom',null,['O','O'],126,null,393,1.5,'—',5,'反键 π 多一个电子，键级 1.5。'],
+['o2d','O₂²⁻','过氧根','分子离子','diatom',null,['O','O'],149,null,146,1,'—',6,'两个反键 π 都填满，只剩 1 个 σ 键，键级 1。'],
+['nop','NO⁺','亚硝酰离子','分子离子','diatom',null,['N','O'],106,null,1050,3,'—',2,'与 N₂、CO 等电子，1σ + 2π，键级 3。'],
+['nom','NO⁻','硝酰阴离子','分子离子','diatom',null,['N','O'],126,null,500,2,'—',4,'反键 π 多一个电子，键级降到 2。'],
+['n2p','N₂⁺','氮分子离子','分子离子','diatom',null,['N','N'],112,null,842,2.5,'—',2,'比 N₂ 少 1 个成键电子，键级由 3 降为 2.5，键长变长、键能减小。'],
+['f2p','F₂⁺','氟分子离子','分子离子','diatom',null,['F','F'],132,null,185,1.5,'—',6,'反键 π* 少 1 个电子，键级由 1 升到 1.5，键能反而大于 F₂（与 O₂⁺ 同理）。']
+];
+
+
+/* ============ 向量 ============ */
+function vnorm(v){var l=Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2])||1;return [v[0]/l,v[1]/l,v[2]/l];}
+function vcross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function vadd(a,b,k){return [a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];}
+
+/* ============ 构型方向表 ============ */
+var T4=[[.577,.577,.577],[.577,-.577,-.577],[-.577,.577,-.577],[-.577,-.577,.577]];
+var GDIR={
+  lin3:[[-1,0,0],[1,0,0]],
+  tri3:[[1,0,0],[-.5,.866,0],[-.5,-.866,0]],
+  tet4:T4, pyr3:T4,
+  tbp5:[[0,0,1],[0,0,-1],[1,0,0],[-.5,.866,0],[-.5,-.866,0]],
+  see4:[[0,0,1],[0,0,-1],[1,0,0],[-.5,.866,0],[-.5,-.866,0]],
+  tsh:[[0,0,1],[0,0,-1],[1,0,0],[-.5,.866,0],[-.5,-.866,0]],
+  sqp5:[[0,1,0],[1,0,0],[0,0,1],[-1,0,0],[0,0,-1],[0,-1,0]],
+  oct6:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],
+  sq4:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],
+  pbp7:[[0,0,1],[0,0,-1],[1,0,0],[.309,.951,0],[-.809,.588,0],[-.809,-.588,0],[.309,-.951,0]]
+};
+
+function parseLeg(s){
+  var order=1, oh=false, el=s;
+  if(s.indexOf('=')>=0){order=2;el=s.replace('=','');}
+  if(s.indexOf('#')>=0){order=3;el=s.replace('#','');}
+  if(el.indexOf('OH')===0){oh=true;el='O';}
+  return {el:el,order:order,oh:oh};
+}
+
+function elR(el){var e=EL[el];return e?e.r:0.7;}
+function elC(el){var e=EL[el];return e?e.c:'#9aa7b8';}
+function elDots(m){
+  var seen={},els=[];
+  m.atoms.forEach(function(a){ if(!seen[a.el]){ seen[a.el]=1; els.push(a.el); } });
+  var h='<span class="dots">';
+  els.slice(0,4).forEach(function(e){ h+='<i style="background:'+elC(e)+'"></i>'; });
+  if(els.length>4) h+='<em>+'+(els.length-4)+'</em>';
+  return h+'</span>';
+}
+
+/* ============ 建模型 ============ */
+function buildMol(raw){
+  var id=raw[0], f=raw[1], name=raw[2], cat=raw[3], geo=raw[4], center=raw[5], legs=raw[6],
+      L=raw[7], ang=raw[8], E=raw[9], bo=raw[10], hyb=raw[11], lpN=raw[12]||0, note=raw[13]||'', extra=raw[14];
+  var m={id:id,f:f,n:name,cat:cat,geo:geo,hyb:hyb,lpN:lpN,note:note,L:L,ang:ang,E:E,bo:bo,
+         atoms:[],bonds:[],lps:[],centerEl:center,lpOn:[]};
+  m.extraPolar=!!(extra&&extra.polar);
+
+  if(extra&&extra.atoms){
+    var sc=extra.scale||1;
+    extra.atoms.forEach(function(a){ m.atoms.push({el:a[0],p:[a[1]*sc,a[2]*sc,a[3]*sc],r:0.50*elR(a[0])+0.10}); });
+    extra.bonds.forEach(function(b){ m.bonds.push({i:b[0],j:b[1],order:b[2]}); });
+    return m;
+  }
+
+  if(geo==='diatom'){
+    var a=parseLeg(legs[0]), b=parseLeg(legs[1]);
+    var dist=(L?L/100:(elR(a.el)+elR(b.el)));
+    m.atoms.push({el:a.el,p:[-dist/2,0,0],r:0.52*elR(a.el)+0.11});
+    m.atoms.push({el:b.el,p:[dist/2,0,0],r:0.52*elR(b.el)+0.11});
+    if(bo!==0) m.bonds.push({i:0,j:1,order:Math.max(a.order,b.order)});
+    // 孤对分挂两端，绕键轴成环（垂直于键轴）
+    var per=Math.floor(lpN/2), k;
+    for(k=0;k<per;k++){
+      var th=k*2*Math.PI/Math.max(per,1);
+      [-1,1].forEach(function(sgn){
+        var lpEl=sgn<0?a.el:b.el;
+        if(lpEl==='H'||lpEl==='He') return;
+        var vy=Math.cos(th), vz=Math.sin(th);
+        m.lps.push({p:[sgn*dist/2, 0.46*vy, 0.46*vz], d:[0,vy,vz], on:sgn<0?0:1});
+      });
+    }
+    return m;
+  }
+
+  // 中心 + 配体
+  var dirs;
+  if(geo==='bent2'){
+    var th2=(ang||104.5)*Math.PI/180/2;
+    dirs=[[Math.cos(th2),Math.sin(th2),0],[Math.cos(th2),-Math.sin(th2),0]];
+  }else{
+    dirs=(GDIR[geo]||GDIR.tet4).slice();
+  }
+  m.atoms.push({el:center,p:[0,0,0],r:0.52*elR(center)+0.11});
+  var used=[];
+  legs.forEach(function(ls,idx){
+    var lg=parseLeg(ls), d=vnorm(dirs[idx]||[0,1,0]);
+    var dist=L?L/100:(elR(center)+elR(lg.el))*0.95;
+    var p=[d[0]*dist,d[1]*dist,d[2]*dist];
+    m.atoms.push({el:lg.el,p:p,r:0.50*elR(lg.el)+0.10});
+    m.bonds.push({i:0,j:m.atoms.length-1,order:lg.order});
+    used.push(d);
+    if(lg.oh){
+      var t=Math.abs(d[1])>0.9?[1,0,0]:[0,1,0];
+      var perp=vnorm(vcross(d,t));
+      var hd=vnorm(vadd(d,perp,0.45));
+      m.atoms.push({el:'H',p:vadd(p,hd,0.96),r:0.50*0.30+0.10});
+      m.bonds.push({i:m.atoms.length-2,j:m.atoms.length-1,order:1});
+    }
+  });
+  // 孤对
+  for(var i=0;i<lpN;i++){
+    var d2=dirs[legs.length+i];
+    if(!d2){
+      var sum=[0,0,0];
+      used.forEach(function(u){sum=vadd(sum,u,-1);});
+      if(Math.abs(sum[0])+Math.abs(sum[1])+Math.abs(sum[2])<1e-3) sum=[0,0,1];
+      d2=vnorm(sum);
+      if(i>0){
+        var ref=Math.abs(d2[2])>0.9?[1,0,0]:[0,0,1];
+        var side=vnorm(vcross(d2,ref));
+        d2=vnorm(vadd(d2,side,0.5*i));
+      }
+    }
+    d2=vnorm(d2);
+    m.lps.push({p:vadd([0,0,0],d2,0.62),d:d2,on:0});
+  }
+  return m;
+}
+
+/* ============ 渲染 ============ */
+function hex2rgb(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];}
+function mix(c1,c2,t){
+  var a=hex2rgb(c1),b=hex2rgb(c2);
+  return 'rgb('+Math.round(a[0]+(b[0]-a[0])*t)+','+Math.round(a[1]+(b[1]-a[1])*t)+','+Math.round(a[2]+(b[2]-a[2])*t)+')';
+}
+function shade(h,f){
+  var c=hex2rgb(h);
+  return 'rgb('+Math.min(255,Math.round(c[0]*f))+','+Math.min(255,Math.round(c[1]*f))+','+Math.min(255,Math.round(c[2]*f))+')';
+}
+
+function rotP(p,rx,ry){
+  var cy=Math.cos(ry),sy=Math.sin(ry);
+  var x=p[0]*cy+p[2]*sy, z=-p[0]*sy+p[2]*cy;
+  var cx=Math.cos(rx),sx=Math.sin(rx);
+  var y=p[1]*cx-z*sx, z2=p[1]*sx+z*cx;
+  return [x,y,z2];
+}
+
+function extent(m){
+  var e=0.8;
+  m.atoms.forEach(function(a){var r=Math.sqrt(a.p[0]*a.p[0]+a.p[1]*a.p[1]+a.p[2]*a.p[2])+a.r;if(r>e)e=r;});
+  return e;
+}
+
+/* opts: {mode:'struct'|'bond', rx, ry, zoom, bg} */
+function drawMol(cv,m,opts){
+  var dpr=window.devicePixelRatio||1;
+  var W=cv.clientWidth||300, H=cv.clientHeight||200;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  }
+  var ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  var mode=opts.mode||'struct';
+  var rx=opts.rx||0, ry=opts.ry||0, zoom=opts.zoom||1;
+  var K=Math.min(W,H)*0.43/extent(m)*zoom;
+  var cx=W/2, cy=H/2, F=opts.persp||8.2;
+
+  var pr=m.atoms.map(function(a){
+    var r=rotP(a.p,rx,ry);
+    var s=F/(F-r[2]);
+    return {x:cx+r[0]*K*s, y:cy-r[1]*K*s, z:r[2], s:s, el:a.el, r:a.r*K*s};
+  });
+  var lps=m.lps.map(function(l){
+    var r=rotP(l.p,rx,ry), d=rotP(l.d,rx,ry);
+    var s=F/(F-r[2]);
+    return {x:cx+r[0]*K*s, y:cy-r[1]*K*s, z:r[2], s:s, dx:d[0], dy:-d[1]};
+  });
+
+  /* 键 */
+  var bondList=m.bonds.map(function(b){return {b:b,z:(pr[b.i].z+pr[b.j].z)/2};}).sort(function(p,q){return p.z-q.z;});
+  bondList.forEach(function(it){
+    var b=it.b, A=pr[b.i], B=pr[b.j];
+    var ax=A.x, ay=A.y, bx=B.x, by=B.y;
+    var dx=bx-ax, dy=by-ay, len=Math.sqrt(dx*dx+dy*dy)||1;
+    var ux=dx/len, uy=dy/len;
+    // 让出球体
+    var ra=A.r*0.92, rb=B.r*0.92;
+    ax+=ux*ra; ay+=uy*ra; bx-=ux*rb; by-=uy*rb;
+    var mx=(ax+bx)/2, my=(ay+by)/2;
+    var w=Math.max(2.2, K*0.052*(A.s+B.s)/2);
+    var px=-uy, py=ux;
+    var cols=[['#3a4a60','#4b5c74'],['#3a4a60','#4b5c74']];
+    function seg(x1,y1,x2,y2,col,wid){
+      ctx.strokeStyle=col; ctx.lineWidth=wid; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    }
+    if(mode!=='bond'){
+      var cA=shade(mix(elC(A.el),'#ffffff',0.20),0.90), cB=shade(mix(elC(B.el),'#ffffff',0.20),0.90);
+      if(b.order===2){
+        [-1,1].forEach(function(k){
+          var o=w*0.85, ox=px*o*k, oy=py*o*k;
+          seg(ax+ox,ay+oy,mx+ox,my+oy,cA,w*0.72);
+          seg(mx+ox,my+oy,bx+ox,by+oy,cB,w*0.72);
+        });
+      }else if(b.order===3){
+        [-1,0,1].forEach(function(k){
+          var o=w*1.05, ox=px*o*k, oy=py*o*k;
+          seg(ax+ox,ay+oy,mx+ox,my+oy,cA,w*0.6);
+          seg(mx+ox,my+oy,bx+ox,by+oy,cB,w*0.6);
+        });
+      }else{
+        seg(ax,ay,mx,my,cA,w); seg(mx,my,bx,by,cB,w);
+      }
+    }
+    /* 共价键模式：电子云 */
+    if(mode==='bond'){
+      var half=len/2, sc=(A.s+B.s)/2;
+      // σ 电子云
+      ctx.save();
+      ctx.translate(mx,my); ctx.rotate(Math.atan2(uy,ux));
+      var g=ctx.createRadialGradient(0,0,2,0,0,half);
+      g.addColorStop(0,'rgba(38,110,132,.22)');
+      g.addColorStop(1,'rgba(38,110,132,.04)');
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.ellipse(0,0,half*1.02,K*0.26*sc,0,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='rgba(38,110,132,.55)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.ellipse(0,0,half*1.02,K*0.26*sc,0,0,Math.PI*2); ctx.stroke();
+      // π 电子云
+      var npi=b.order-1;
+      for(var q=0;q<npi;q++){
+        var off=(q===0?-1:1)*K*0.42*sc;
+        [-1,1].forEach(function(sd){
+          ctx.save();
+          ctx.translate(0,off*sd);
+          var pg=ctx.createRadialGradient(0,0,1,0,0,half*0.9);
+          pg.addColorStop(0,'rgba(150,95,45,.20)');
+          pg.addColorStop(1,'rgba(150,95,45,.04)');
+          ctx.fillStyle=pg;
+          ctx.beginPath(); ctx.ellipse(0,0,half*0.92,K*0.24*sc,0,0,Math.PI*2); ctx.fill();
+          ctx.strokeStyle='rgba(150,95,45,.48)';
+          ctx.beginPath(); ctx.ellipse(0,0,half*0.92,K*0.24*sc,0,0,Math.PI*2); ctx.stroke();
+          ctx.restore();
+        });
+      }
+      ctx.restore();
+    }
+  });
+
+  /* 孤对电子 */
+  lps.sort(function(a,b){return a.z-b.z;});
+  lps.forEach(function(l){
+    var ang=Math.atan2(l.dy,l.dx);
+    ctx.save();
+    ctx.translate(l.x,l.y); ctx.rotate(ang);
+    ctx.fillStyle='rgba(60,70,85,.05)';
+    ctx.strokeStyle='rgba(60,70,85,.55)';
+    ctx.lineWidth=1.1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.ellipse(0,0,K*0.30*l.s,K*0.17*l.s,0,0,Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  });
+
+  /* 原子 */
+  pr.map(function(p,i){p.i=i;return p;}).sort(function(a,b){return a.z-b.z;}).forEach(function(p){
+    var R=p.r, alpha=mode==='bond'?0.72:1;
+    ctx.globalAlpha=alpha;
+    var base=elC(p.el);
+    var g=ctx.createRadialGradient(p.x-R*0.35,p.y-R*0.38,R*0.1,p.x,p.y,R);
+    g.addColorStop(0,mix(base,'#ffffff',0.42));
+    g.addColorStop(0.55,base);
+    g.addColorStop(1,shade(base,0.42));
+    ctx.fillStyle=g;
+    ctx.beginPath(); ctx.arc(p.x,p.y,R,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.22)'; ctx.lineWidth=1; ctx.stroke();
+    if(R>9){
+      var rb=hex2rgb(base), lum=(rb[0]*0.299+rb[1]*0.587+rb[2]*0.114)/255;
+      ctx.fillStyle=lum>0.62?'rgba(26,28,32,.80)':'rgba(255,255,255,.94)';
+      ctx.font='600 '+Math.min(15,R*0.85)+'px Inter,system-ui,sans-serif';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(p.el,p.x,p.y+R*0.04);
+    }
+    ctx.globalAlpha=1;
+  });
+}
+
+
+/* ============ 数据装配 ============ */
+var MOLS = RAW.map(buildMol);
+var IDX = {};
+MOLS.forEach(function(m){IDX[m.id]=m;});
+
+var SYM_GEO = {lin3:1,tri3:1,tet4:1,sq4:1,tbp5:1,oct6:1,pbp7:1};
+
+function chiOf(el){var e=EL[el];return e?e.chi:2;}
+function dchi(m){
+  if(!m.centerEl) return 0;
+  var mx=0;
+  m.bonds.forEach(function(b){
+    var a=m.atoms[b.i], c=m.atoms[b.j];
+    if(b.i!==0) return;
+    var v=Math.abs(chiOf(a.el)-chiOf(c.el));
+    if(v>mx) mx=v;
+  });
+  return mx;
+}
+function dipoleVec(m){
+  var s=[0,0,0];
+  m.bonds.forEach(function(b){
+    if(b.i!==0) return;
+    var a=m.atoms[b.j], d=vnorm(a.p);
+    var v=Math.abs(chiOf(m.centerEl)-chiOf(a.el))*b.order;
+    s=[s[0]+d[0]*v,s[1]+d[1]*v,s[2]+d[2]*v];
+  });
+  return Math.sqrt(s[0]*s[0]+s[1]*s[1]+s[2]*s[2]);
+}
+function isPolar(m){
+  if(m.geo==='diatom') return Math.abs(chiOf(m.atoms[0].el)-chiOf(m.atoms[1].el))>0.05;
+  if(m.atoms.length===1) return false;
+  if(m.extraPolar) return true;
+  if(m.geo==='explicit') return false;
+  if(SYM_GEO[m.geo]&&m.lpN===0) return false;
+  if(m.geo==='bent2'&&m.lpN>0) return true;
+  return dipoleVec(m)>0.22;
+}
+function bondOrderText(m){
+  return m.bo===null||m.bo===undefined?'—':String(m.bo);
+}
+function compOf(m){
+  var s=0,p=0;
+  m.bonds.forEach(function(b){s+=1;p+=Math.max(0,b.order-1);});
+  return {sigma:s,pi:p};
+}
+function pairCount(m){return m.geo==='explicit'?null:(m.bonds.length+m.lpN);}
+
+/* ============ 列表 ============ */
+var CATS = ['全部','单质','氢化物','氧化物','含氧酸','含氧酸根','卤化物','互卤化物','稀有气体','多原子离子','分子离子'];
+var state={cat:'全部',q:'',cur:null,mode:'struct',cam:{rx:0.34,ry:-0.52,zoom:1}};
+
+function countOf(c){return c==='全部'?MOLS.length:MOLS.filter(function(m){return m.cat===c;}).length;}
+
+function renderChips(){
+  var h='';
+  CATS.forEach(function(c){
+    h+='<button class="chip'+(state.cat===c?' on':'')+'" data-c="'+c+'">'+c+'<b>'+countOf(c)+'</b></button>';
+  });
+  document.getElementById('chips').innerHTML=h;
+}
+
+var SUB='₀₁₂₃₄₅₆₇₈₉', SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function norm(s){
+  s=String(s||'');
+  var out='';
+  for(var i=0;i<s.length;i++){
+    var c=s.charAt(i), a=SUB.indexOf(c), b=SUP.indexOf(c);
+    if(a>=0) out+=a; else if(b>=0) out+=b; else out+=c.toLowerCase();
+  }
+  return out;
+}
+function match(m,q){
+  if(!q) return true;
+  var s=norm(m.f+' '+m.n+' '+m.cat+' '+m.hyb+' '+(GEONAME[m.geo]||'')+' '+m.note+' '+
+    m.atoms.map(function(a){return a.el;}).join(' '));
+  return s.indexOf(norm(q))>=0;
+}
+
+function renderGrid(){
+  var q=state.q.trim();
+  var arr=MOLS.filter(function(m){return (state.cat==='全部'||m.cat===state.cat)&&match(m,q);});
+  document.getElementById('count').textContent=arr.length+' 个物种 · 共 '+MOLS.length+' 个';
+  document.getElementById('empty').classList.toggle('hidden',arr.length>0);
+  var h='';
+  arr.forEach(function(m){
+    var pz=isPolar(m);
+    var tags='<span class="b">'+(GEONAME[m.geo]||'—')+'</span>';
+    if(m.hyb&&m.hyb!=='—') tags+='<span class="b">'+m.hyb+'</span>';
+    h+='<button class="card" data-id="'+m.id+'">'+
+       '<span class="f">'+m.f+'<i class="pol '+(pz?'p':'n')+'">'+(pz?'极性':'非极性')+'</i></span>'+
+       '<span class="n">'+m.n+'</span>'+
+       '<span class="row">'+elDots(m)+tags+'</span></button>';
+  });
+  document.getElementById('grid').innerHTML=h;
+}
+
+/* ============ 详情 ============ */
+var cv=document.getElementById('cv');
+var raf=null;
+function redraw(){
+  if(raf) return;
+  raf=requestAnimationFrame(function(){raf=null;if(state.cur) drawMol(cv,state.cur,{mode:state.mode,rx:state.cam.rx,ry:state.cam.ry,zoom:state.cam.zoom});});
+}
+
+function kv(l,v,u){return '<div><span>'+l+'</span><b>'+v+(u?'<em>'+u+'</em>':'')+'</b></div>';}
+
+function panelStruct(m){
+  var d=dchi(m).toFixed(2), pairs=pairCount(m);
+  var h='<div class="kv">';
+  h+=kv('键长',m.L?m.L:'—',m.L?'pm':'');
+  h+=kv('键角',m.ang?m.ang:'—',m.ang?'°':'');
+  h+=kv('键能',m.E?m.E:'—',m.E?'kJ/mol':'');
+  h+=kv('键级',bondOrderText(m),'');
+  h+=kv('杂化',m.hyb||'—','');
+  h+=kv('Δχ',d,'');
+  h+=kv('价层电子对',pairs?pairs:'—','');
+  h+=kv('孤对电子',m.geo==='explicit'?'—':(m.geo==='diatom'?m.lpN/2:m.lpN),m.geo==='diatom'?'对/原子':'');
+  h+='</div>';
+  h+='<div class="note">'+m.note+'</div>';
+  return h;
+}
+
+function bar(lab,val,max,col){
+  var pct=max?Math.min(100,val/max*100):0;
+  return '<div class="bar"><span class="lab">'+lab+'</span><span class="track"><i class="fill" style="width:'+pct+'%"></i></span><span class="val">'+val+'</span></div>';
+}
+
+function panelBond(m){
+  var c=compOf(m), pairs=pairCount(m);
+  var h='<div class="legend" style="position:static;flex-direction:row;gap:14px;margin-bottom:6px">'+
+    '<span><i style="background:rgba(38,110,132,.25);border-color:rgba(38,110,132,.7)"></i>σ 电子云</span>'+
+    '<span><i style="background:rgba(150,95,45,.22);border-color:rgba(150,95,45,.65)"></i>π 电子云</span>'+
+    '<span><i style="background:transparent;border:1px dashed rgba(60,70,85,.75)"></i>孤对电子</span></div>';
+  h+='<div class="sec"><h3>键的组成</h3>';
+  h+=bar('σ 键',c.sigma,Math.max(c.sigma,c.pi,m.lpN,1));
+  h+=bar('π 键',c.pi,Math.max(c.sigma,c.pi,m.lpN,1));
+  h+=bar('孤对',m.geo==='explicit'?0:m.lpN,Math.max(c.sigma,c.pi,m.lpN,1));
+  h+='</div>';
+  var txt='σ 键由原子轨道沿键轴「头碰头」重叠形成，电子云集中在两核连线上，可自由旋转；';
+  txt+='π 键由 p 轨道「肩并肩」重叠形成，电子云分布在键轴上下两侧，不能旋转、键能较弱。';
+  if(c.pi>0) txt+='<br>本物种共 <b>'+c.sigma+' 个 σ 键、'+c.pi+' 个 π 键</b>。';
+  if(m.lpN>0) txt+='<br>中心原子上还有 <b>'+m.lpN+' 对孤对电子</b>，占据杂化轨道，会压缩键角。';
+  h+='<div class="note">'+txt+'</div>';
+  return h;
+}
+
+function panelDerive(m){
+  if(m.geo==='explicit'){
+    return '<div class="note">该物种为多中心多面体结构，没有唯一的「中心原子」，结构由各原子的空间排布直接给出（键长 '+m.L+' pm，键角 '+(m.ang||'—')+'°）。</div>';
+  }
+  var pairs=pairCount(m), bd=m.bonds.length;
+  var steps=[];
+  steps.push('中心原子：<b>'+(m.centerEl||'—')+'</b>，价层电子对数 = '+bd+'（成键）+ '+m.lpN+'（孤对）= <b>'+pairs+'</b>');
+  steps.push('电子对构型：'+pairs+' 对 → <b>'+(PAIRGEO[pairs]||'—')+'</b>');
+  steps.push('去掉孤对后得到的分子构型：<b>'+(GEONAME[m.geo]||'—')+'</b>'+(m.ang?'，键角 '+m.ang+'°':''));
+  steps.push('杂化方式：<b>'+(m.hyb||'—')+'</b>');
+  steps.push('极性判断：'+(isPolar(m)?'键的偶极未抵消 → <b>极性分子</b>':'结构对称、键的偶极相互抵消 → <b>非极性分子</b>'));
+  var h='<div class="sec"><h3>VSEPR 推导链</h3><div class="steps">';
+  steps.forEach(function(s,i){h+='<div class="step"><i>'+(i+1)+'</i><span>'+s+'</span></div>';});
+  h+='</div></div>';
+  return h;
+}
+
+function renderPanel(){
+  var m=state.cur, el=document.getElementById('panel');
+  if(!m) return;
+  el.innerHTML = state.mode==='struct'?panelStruct(m): state.mode==='bond'?panelBond(m): panelDerive(m);
+}
+
+function openDetail(id){
+  var m=IDX[id]; if(!m) return;
+  state.cur=m; state.mode='struct';
+  state.cam={rx:0.34,ry:-0.52,zoom:1};
+  document.getElementById('dname').textContent=m.f;
+  document.getElementById('dform').textContent=m.n;
+  document.getElementById('dcat').textContent=m.cat;
+  document.getElementById('dgeo').textContent=GEONAME[m.geo]||'—';
+  var dpol=document.getElementById('dpol'), dpolPolar=isPolar(m);
+  dpol.textContent=dpolPolar?'极性':'非极性';
+  dpol.className='pol '+(dpolPolar?'p':'n');
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){
+    b.classList.toggle('on',b.dataset.t==='struct');
+  });
+  document.getElementById('legend').innerHTML='';
+  show('detail');
+  renderPanel();
+  setTimeout(function(){drawMol(cv,m,{mode:'struct',rx:state.cam.rx,ry:state.cam.ry,zoom:1});},30);
+}
+
+function show(v){
+  ['home','detail','quiz'].forEach(function(k){
+    document.getElementById('view-'+k).classList.toggle('hidden',k!==v);
+  });
+  document.getElementById('back').classList.toggle('hidden',v==='home');
+  document.getElementById('quizOpen').classList.toggle('hidden',v==='quiz');
+}
+
+/* ============ 交互 ============ */
+document.getElementById('grid').addEventListener('click',function(e){
+  var c=e.target.closest('.card'); if(c) openDetail(c.dataset.id);
+});
+document.getElementById('chips').addEventListener('click',function(e){
+  var c=e.target.closest('.chip'); if(!c) return;
+  state.cat=c.dataset.c; renderChips(); renderGrid();
+});
+document.getElementById('q').addEventListener('input',function(e){state.q=e.target.value;renderGrid();});
+document.getElementById('back').addEventListener('click',function(){show('home');});
+document.getElementById('tabs').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  state.mode=b.dataset.t;
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(x){x.classList.toggle('on',x===b);});
+  renderPanel(); redraw();
+});
+
+/* 拖动 / 缩放 */
+var ptr={on:false,x:0,y:0,rx:0,ry:0,pinch:0,zoom:1};
+function setCam(nx,ny,nz){
+  state.cam.rx=nx; state.cam.ry=ny;
+  if(nz) state.cam.zoom=Math.max(0.45,Math.min(3.2,nz));
+  redraw();
+}
+cv.addEventListener('pointerdown',function(e){
+  if(e.pointerType==='touch'&&e.isPrimary===false) return;
+  ptr.on=true; ptr.x=e.clientX; ptr.y=e.clientY; ptr.rx=state.cam.rx; ptr.ry=state.cam.ry;
+  cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove',function(e){
+  if(!ptr.on) return;
+  setCam(ptr.rx+(e.clientY-ptr.y)*0.011, ptr.ry+(e.clientX-ptr.x)*0.011, 0);
+});
+cv.addEventListener('pointerup',function(){ptr.on=false;});
+cv.addEventListener('pointercancel',function(){ptr.on=false;});
+
+var touchD=0,touchZ=1;
+cv.addEventListener('touchstart',function(e){
+  if(e.touches.length===2){
+    ptr.on=false;
+    touchD=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    touchZ=state.cam.zoom;
+  }
+},{passive:true});
+cv.addEventListener('touchmove',function(e){
+  if(e.touches.length===2&&touchD>0){
+    e.preventDefault();
+    var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    setCam(state.cam.rx,state.cam.ry,touchZ*(d/touchD));
+  }
+},{passive:false});
+cv.addEventListener('wheel',function(e){
+  e.preventDefault();
+  setCam(state.cam.rx,state.cam.ry,state.cam.zoom*Math.exp(-e.deltaY*0.0012));
+},{passive:false});
+
+window.addEventListener('resize',function(){redraw();});
+
+/* ============ 主题 ============ */
+(function(){
+  var root=document.documentElement, btn=document.getElementById('theme');
+  function paint(){ btn.textContent = root.dataset.theme==='dark' ? '☀' : '☾'; }
+  btn.addEventListener('click',function(){
+    var dark = root.dataset.theme==='dark';
+    root.classList.add('theme-switching');
+    if(dark) root.removeAttribute('data-theme'); else root.dataset.theme='dark';
+    try{ localStorage.setItem('ba-theme', dark?'light':'dark'); }catch(e){}
+    paint();
+    void document.body.offsetHeight;
+    setTimeout(function(){ root.classList.remove('theme-switching'); },0);
+  });
+  paint();
+  if(root.dataset.theme==='dark') void document.body.offsetHeight;
+})();
+
+/* ============ 启动 ============ */
+renderChips();
+renderGrid();
+show('home');
+
+
+/* ============ 小测 ============ */
+var QS=[], qi=0, qscore=0, qmissed=[], qanswered=false;
+
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function sample(a,n){return shuffle(a).slice(0,n);}
+function otherThan(m){return MOLS.filter(function(x){return x.id!==m.id;});}
+
+function uniqOpts(list){
+  var seen={}, out=[];
+  list.forEach(function(o){ if(!seen[o.t]){seen[o.t]=1;out.push(o);} });
+  return out;
+}
+
+/* 1. 空间构型 */
+var QPOOL=MOLS.filter(function(x){return x.geo!=='explicit'&&x.geo!=='diatom';});
+
+function qGeo(){
+  var m=QPOOL[Math.floor(Math.random()*QPOOL.length)];
+  if(!m||m.geo==='explicit') return qGeo();
+  var right=GEONAME[m.geo];
+  var pool=uniqOpts(MOLS.filter(function(x){return GEONAME[x.geo]!==right;}).map(function(x){return {t:GEONAME[x.geo],ok:false};}));
+  var opts=uniqOpts(sample(pool,3).concat([{t:right,ok:true}]));
+  return {type:'空间构型',q:'<b>'+m.f+'</b>（'+m.n+'）的空间构型是？',opts:shuffle(opts),
+    exp:m.f+' 中心原子有 '+(m.bonds.length+m.lpN)+' 个价层电子对（'+m.bonds.length+' 成键 + '+m.lpN+' 孤对），电子对构型为 '+(PAIRGEO[m.bonds.length+m.lpN]||'—')+'，去掉孤对后为 <b>'+right+'</b>。'};
+}
+
+/* 2. 杂化 */
+function qHyb(){
+  var m=QPOOL[Math.floor(Math.random()*QPOOL.length)];
+  if(!m||!m.hyb||m.hyb==='—') return qHyb();
+  var pool=uniqOpts(MOLS.map(function(x){return {t:x.hyb,ok:false};}).filter(function(o){return o.t&&o.t!=='—'&&o.t!==m.hyb;}));
+  var opts=uniqOpts(sample(pool,3).concat([{t:m.hyb,ok:true}]));
+  return {type:'杂化方式',q:'<b>'+m.f+'</b> 中心原子 '+(m.centerEl||'')+' 的杂化方式是？',opts:shuffle(opts),
+    exp:'价层电子对数 '+(m.bonds.length+m.lpN)+' → '+m.hyb+' 杂化，对应 '+(PAIRGEO[m.bonds.length+m.lpN]||'')+' 电子对构型。'};
+}
+
+/* 3. 极性 */
+function qPolar(){
+  var all=MOLS.filter(function(x){return x.geo!=='explicit';});
+  var m=all[Math.floor(Math.random()*all.length)];
+  var p=isPolar(m);
+  var A={t:'极性分子：键有极性，且空间结构不对称',ok:p};
+  var B={t:'非极性分子：键有极性，但结构对称、偶极相互抵消',ok:!p};
+  var C={t:'非极性分子：分子中所有化学键都是非极性键',ok:false};
+  return {type:'分子极性',q:'关于 <b>'+m.f+'</b> 的极性，下列说法正确的是？',
+    opts:shuffle([A,B,C,{t:'仅凭化学式无法判断，要看温度',ok:false}]),
+    exp:(p?'键的偶极没有抵消（结构不对称、含孤对）':'结构对称，各键偶极相互抵消')+'，所以 '+m.f+' 是 <b>'+(p?'极性':'非极性')+'分子</b>。极性由「键的极性 + 空间构型」共同决定。'};
+}
+
+/* 4. σ / π 组成 */
+function qSp(){
+  var all=MOLS.filter(function(x){return x.geo!=='explicit';});
+  var m=all[Math.floor(Math.random()*all.length)];
+  var c=compOf(m), right=c.sigma+'σ + '+c.pi+'π';
+  var cand={};
+  cand[right]=1;
+  for(var i=0;i<40&&Object.keys(cand).length<4;i++){
+    var s=Math.max(0,c.sigma+Math.floor(Math.random()*5)-2);
+    var p2=Math.max(0,c.pi+Math.floor(Math.random()*5)-2);
+    if(p2===c.pi&&s===c.sigma) continue;
+    cand[s+'σ + '+p2+'π']=1;
+  }
+  var opts=Object.keys(cand).map(function(t){return {t:t,ok:t===right};});
+  return {type:'σ-π 组成',q:'<b>'+m.f+'</b> 中共有几条 σ 键、几条 π 键？',opts:shuffle(opts),
+    exp:'单键 = 1σ；双键 = 1σ+1π；三键 = 1σ+2π。'+m.f+' 共 '+c.sigma+' 条 σ 键、'+c.pi+' 条 π 键'+(m.lpN?'，另有 '+m.lpN+' 对孤对电子':'')+'。'};
+}
+
+/* 5. 键级 */
+function qBo(){
+  var all=MOLS.filter(function(x){return x.geo==='diatom';});
+  var m=all[Math.floor(Math.random()*all.length)];
+  var right=String(m.bo);
+  var cand={}; cand[right]=1;
+  var pool=['0.5','1','1.5','2','2.5','3'];
+  var i=0;
+  while(Object.keys(cand).length<4&&i<30){
+    var t=pool[Math.floor(Math.random()*pool.length)];
+    if(t!==right) cand[t]=1;
+    i++;
+  }
+  var opts=Object.keys(cand).map(function(t){return {t:t,ok:t===right};});
+  var exp;
+  if(m.bo<1){
+    exp='键级 '+m.bo+'：成键轨道里只有 1 个电子、反键轨道空着，相当于「半条」σ 键（'+m.f+' 就是靠这个单电子键结合的）。';
+  }else if(m.bo%1!==0){
+    exp='键级 '+m.bo+'：净成键电子数为奇数，属于含单电子键（或三电子键）的物种。';
+  }else{
+    exp='键级 '+m.bo+'：价键理论里对应 '+(m.bo===3?'1σ + 2π（三键）':m.bo===2?'1σ + 1π（双键）':'1 条 σ 单键')+'。';
+  }
+  return {type:'键级',q:'<b>'+m.f+'</b> 的键级是多少？',opts:shuffle(opts),exp:exp};
+}
+
+/* 6. 孤对电子数 */
+function qLp(){
+  var m=QPOOL[Math.floor(Math.random()*QPOOL.length)];
+  var right=String(m.lpN);
+  var cand={}; cand[right]=1;
+  [0,1,2,3,4].forEach(function(v){if(String(v)!==right&&Object.keys(cand).length<4) cand[String(v)]=1;});
+  var opts=Object.keys(cand).map(function(t){return {t:t+' 对',ok:t===right};});
+  return {type:'孤对电子',q:'<b>'+m.f+'</b> 中心原子上有几对孤对电子？',opts:shuffle(opts),
+    exp:'价层电子对数 '+(m.bonds.length+m.lpN)+'：'+m.bonds.length+' 个成键电子对 + '+m.lpN+' 个孤对 → <b>'+m.lpN+' 对孤对</b>。'};
+}
+
+/* 7. 价层电子对数 */
+function qPairs(){
+  var m=QPOOL[Math.floor(Math.random()*QPOOL.length)];
+  var right=String(m.bonds.length+m.lpN);
+  var cand={}; cand[right]=1;
+  [2,3,4,5,6].forEach(function(v){if(String(v)!==right&&Object.keys(cand).length<4) cand[String(v)]=1;});
+  var opts=Object.keys(cand).map(function(t){return {t:t+' 对',ok:t===right};});
+  return {type:'价层电子对',q:'<b>'+m.f+'</b> 中心原子的价层电子对数是？',opts:shuffle(opts),
+    exp:m.bonds.length+' 个成键对 + '+m.lpN+' 个孤对 = <b>'+(m.bonds.length+m.lpN)+' 对</b>，对应 '+(PAIRGEO[m.bonds.length+m.lpN]||'')+' 电子对构型。'};
+}
+
+/* 8. 看图识分子 */
+function qFig(){
+  var pool=MOLS.filter(function(x){return x.geo!=='explicit'&&x.atoms.length<=6;});
+  var ms=sample(pool,4);
+  if(ms.length<4) return qGeo();
+  var right=ms[0];
+  var opts=shuffle(ms.map(function(m){return {t:m.f,ok:m.id===right.id,id:m.id};}));
+  return {type:'看图识分子',q:'下图画的是哪一种物种？',opts:opts,fig:true,target:right.id,
+    exp:'这是 <b>'+right.f+'</b>（'+right.n+'）：'+(GEONAME[right.geo]||'')+'，'+(right.hyb&&right.hyb!=='—'?right.hyb+' 杂化，':'')+(right.lpN?right.lpN+' 对孤对。':'无孤对。')};
+}
+
+var MAKERS=[qGeo,qHyb,qPolar,qSp,qBo,qLp,qPairs,qFig,qGeo,qHyb,qPolar,qPairs];
+
+function buildQuiz(){
+  var pool=shuffle(MAKERS).slice(0,10);
+  while(pool.length<10) pool=pool.concat(shuffle(MAKERS).slice(0,10-pool.length));
+  QS=pool.map(function(f){return f();});
+  qi=0; qscore=0; qmissed=[];
+  renderQuiz();
+}
+
+function renderQuiz(){
+  if(qi>=QS.length) return renderEnd();
+  var q=QS[qi], body=document.getElementById('qbody');
+  document.getElementById('qidx').textContent=(qi+1)+'/'+QS.length;
+  document.getElementById('qscore').textContent=qscore;
+  document.getElementById('qprog').style.width=(qi/QS.length*100)+'%';
+  var h='<div class="qtype">'+q.type+'</div><div class="qtext">'+q.q+'</div>';
+  if(q.fig&&q.target) h+='<div class="qfig"><canvas data-mid="'+q.target+'"></canvas></div>';
+  h+='<div class="opts">';
+  q.opts.forEach(function(o,i){
+    h+='<button class="opt" data-i="'+i+'">'+
+       '<span class="k">'+String.fromCharCode(65+i)+'</span><span>'+o.t+'</span>'+
+       '</button>';
+  });
+  h+='</div><div id="fb"></div>';
+  body.innerHTML=h;
+  qanswered=false;
+  if(q.fig&&q.target){
+    var figc=body.querySelector('.qfig canvas');
+    var fm=IDX[q.target];
+    if(figc&&fm) drawMol(figc,fm,{mode:'struct',rx:0.30,ry:-0.45,zoom:1.32});
+  }
+}
+
+function answer(i){
+  if(qanswered) return;
+  qanswered=true;
+  var q=QS[qi], chosen=q.opts[i], ok=chosen.ok;
+  if(ok) qscore++; else qmissed.push(q);
+  document.getElementById('qscore').textContent=qscore;
+  document.getElementById('qprog').style.width=((qi+1)/QS.length*100)+'%';
+  Array.prototype.forEach.call(document.querySelectorAll('#qbody .opt'),function(b){
+    var o=q.opts[+b.dataset.i];
+    if(o.ok) b.classList.add('ok');
+    else if(+b.dataset.i===i) b.classList.add('no');
+  });
+  var fb='<div class="fb"><div class="hd '+(ok?'g':'r')+'">'+(ok?'✓ 正确':'✗ 正确答案：'+(q.opts.filter(function(o){return o.ok;})[0].t||'见解析'))+'</div>'+q.exp+'</div>'+
+   '<button class="next" id="nextq">'+(qi===QS.length-1?'看结果':'下一题')+'</button>';
+  var el=document.getElementById('fb'); el.innerHTML=fb;
+  document.getElementById('nextq').addEventListener('click',function(){
+    qi++; renderQuiz();
+    document.getElementById('qbody').scrollTop=0;
+    document.getElementById('view-quiz').scrollTop=0;
+  });
+}
+
+function renderEnd(){
+  var pct=Math.round(qscore/QS.length*100);
+  var lvl=pct>=90?'精通':pct>=70?'熟练':pct>=60?'及格':'再练一轮';
+  var best=0;
+  try{best=parseInt(localStorage.getItem('bondatlas_best')||'0',10)||0;}catch(e){}
+  var isNew=qscore>best;
+  if(isNew){try{localStorage.setItem('bondatlas_best',String(qscore));}catch(e){}}
+  document.getElementById('qprog').style.width='100%';
+  var h='<div class="end"><div class="big">'+qscore+'<span style="font-size:18px;color:#5d7089">/'+QS.length+'</span></div>'+
+    '<div class="sub">'+lvl+(isNew?' · 新纪录':'')+' · 最高 '+Math.max(best,qscore)+'</div>';
+  if(qmissed.length){
+    h+='<div class="list">';
+    qmissed.forEach(function(q){
+      var ans=q.opts.filter(function(o){return o.ok;})[0];
+      h+='<div class="miss">'+q.type+'：'+q.q.replace(/<[^>]+>/g,'')+' → 正确答案 <b>'+(ans?ans.t:'')+'</b></div>';
+    });
+    h+='</div>';
+  }else{
+    h+='<div class="list"><div class="miss" style="background:rgba(47,158,111,.1);border-color:rgba(47,158,111,.35);color:#a9e6c6">全部答对，这一章可以放心了。</div></div>';
+  }
+  h+='<button class="next" id="again" style="margin-top:22px">再来一组</button></div>';
+  document.getElementById('qbody').innerHTML=h;
+  document.getElementById('again').addEventListener('click',buildQuiz);
+}
+
+document.getElementById('qbody').addEventListener('click',function(e){
+  var b=e.target.closest('.opt');
+  if(b) answer(+b.dataset.i);
+});
+document.getElementById('quizOpen').addEventListener('click',function(){
+  show('quiz'); buildQuiz();
+});
+document.getElementById('qclose').addEventListener('click',function(){show('home');});
+
+</script>
+</body>
+</html>
